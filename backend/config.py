@@ -11,6 +11,13 @@ def _parse_origins(raw: str) -> list[str]:
     return origins or ["http://localhost:5000", "http://127.0.0.1:5000"]
 
 
+def _normalize_db_url(raw: str) -> str:
+    url = (raw or "").strip()
+    if url.startswith("mysql://"):
+        return "mysql+pymysql://" + url[len("mysql://"):]
+    return url
+
+
 class Config:
     """Base configuration shared across environments."""
 
@@ -24,11 +31,12 @@ class Config:
     JWT_TOKEN_LOCATION = ["headers"]
 
     # Database — MySQL 8+ in production.
-    # For local dev without a running MySQL server, set DATABASE_URL explicitly
-    # in .env or let Config fall back only when ALLOW_SQLITE_DEV=true.
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "mysql+pymysql://root:root@localhost:3306/krikbuzz_live",
+    # Automatically normalizes Railway/Render mysql:// URLs to mysql+pymysql://
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
+        os.getenv(
+            "DATABASE_URL",
+            "mysql+pymysql://root:root@localhost:3306/krikbuzz_live",
+        )
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
