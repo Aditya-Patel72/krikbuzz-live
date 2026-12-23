@@ -1,0 +1,21 @@
+/* Krikbuzz Live — Responsive Rules */
+@media (max-width: 1024px) {
+  .kb-dashboard-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .kb-score-big {
+    font-size: 2.35rem !important;
+    line-height: 1.05 !important;
+  }
+  .kb-hide-sm {
+    display: none !important;
+  }
+  #kb-toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+}

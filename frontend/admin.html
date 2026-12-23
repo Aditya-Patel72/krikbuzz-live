@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+  <div id="kb-header"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    <!-- Unauthorized Gate -->
+    <section id="admin-gate" class="hidden kb-card p-10 text-center space-y-4 max-w-lg mx-auto mt-10">
+      <i class="bi bi-shield-exclamation text-5xl text-rose-400"></i>
+      <h1 class="text-2xl font-black text-white">Admin Access Required</h1>
+      <p class="text-sm text-slate-400">This control panel is restricted to authorized administrators. Please sign in with an admin account.</p>
+      <a href="login.html" class="kb-btn-primary px-6 py-2.5 inline-block text-sm">Go to Login</a>
+    </section>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="hidden space-y-6">
+      <div class="grid sm:grid-cols-4 gap-4">
+        <div class="kb-card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Simulator</div>
+          <div id="adm-sim-status" class="text-xl font-black text-[#00e676] mt-1">—</div>
+        </div>
+        <div class="kb-card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Latest Sequence</div>
+          <div id="adm-sim-seq" class="text-xl font-black text-white font-mono mt-1">SEQ #0</div>
+        </div>
+        <div class="kb-card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Registered Users</div>
+          <div id="adm-users-count" class="text-xl font-black text-sky-400 mt-1">0</div>
+        </div>
+        <div class="kb-card p-5">
+          <div class="text-xs text-slate-400 uppercase font-semibold">Matches</div>
+          <div id="adm-matches-count" class="text-xl font-black text-white mt-1">0</div>
+        </div>
+      </div>
+
+      <section class="kb-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold text-white text-lg">Live Demo Match Controls</h2>
+          <div class="flex gap-2">
+            <button type="button" id="adm-toggle-btn" class="kb-btn-primary px-4 py-2 text-sm">Start / Pause Worker</button>
+            <button type="button" id="adm-refresh-btn" class="kb-btn-ghost px-4 py-2 text-sm">Refresh</button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400">Trigger individual deliveries directly through the protected <code>POST /api/matches/demo/simulate</code> endpoint:</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-sim-payload='{}' class="kb-btn-primary px-3.5 py-2 text-xs">Random Ball</button>
+          <button type="button" data-sim-payload='{"batter_runs":0}' class="kb-btn-ghost px-3.5 py-2 text-xs">Dot (0)</button>
+          <button type="button" data-sim-payload='{"batter_runs":1}' class="kb-btn-ghost px-3.5 py-2 text-xs">Single (1)</button>
+          <button type="button" data-sim-payload='{"batter_runs":4}' class="kb-btn-ghost px-3.5 py-2 text-xs text-sky-300 border-sky-500/40">Four (4)</button>
+          <button type="button" data-sim-payload='{"batter_runs":6}' class="kb-btn-ghost px-3.5 py-2 text-xs text-[#00e676] border-[#00e676]/40">Six (6)</button>
+          <button type="button" data-sim-payload='{"extra_runs":1,"extras_type":"wide"}' class="kb-btn-ghost px-3.5 py-2 text-xs text-amber-300 border-amber-500/40">Wide</button>
+          <button type="button" data-sim-payload='{"batter_runs":1,"extra_runs":1,"extras_type":"noball"}' class="kb-btn-ghost px-3.5 py-2 text-xs text-amber-300 border-amber-500/40">No-Ball +1</button>
+          <button type="button" data-sim-payload='{"is_wicket":true,"wicket_type":"caught"}' class="kb-btn-ghost px-3.5 py-2 text-xs text-rose-300 border-rose-500/40">Wicket (Caught)</button>
+        </div>
+      </section>
+
+      <section class="kb-card p-6">
+        <h2 class="font-bold text-white mb-4">Recent Delivery Events</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 px-3">Seq</th>
+                <th class="py-2 px-3">Match</th>
+                <th class="py-2 px-3">Type</th>
+                <th class="py-2 px-3">Payload Preview</th>
+              </tr>
+            </thead>
+            <tbody id="adm-events-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="kb-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

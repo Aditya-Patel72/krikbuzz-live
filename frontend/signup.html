@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+  <div id="kb-header"></div>
+
+  <main class="flex-1 flex flex-col items-center justify-center p-4 py-12">
+    <div class="kb-card w-full max-w-md p-7 space-y-5">
+      <div>
+        <h1 class="text-2xl font-black text-white">Create Fan Account</h1>
+        <p class="text-sm text-slate-400 mt-1">Join live cricket predictions, chat, and compete on the leaderboard.</p>
+      </div>
+
+      <div id="signup-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm" role="alert"></div>
+
+      <form id="signup-form" class="space-y-4" novalidate>
+        <div>
+          <label for="signup-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name</label>
+          <input id="signup-name" type="text" required minlength="2" placeholder="Cricket Fan" class="kb-input w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="signup-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+          <input id="signup-email" type="email" required autocomplete="email" placeholder="fan@example.com" class="kb-input w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="signup-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password (min 8 chars)</label>
+          <div class="relative">
+            <input id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="SecurePassword123!" class="kb-input w-full px-3.5 py-2.5 pr-10 text-sm" />
+            <button type="button" id="toggle-pw" aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="signup-btn" class="kb-btn-primary w-full py-2.5 text-sm">Create Account</button>
+      </form>
+
+      <p class="text-center text-sm text-slate-400">
+        Already have an account? <a href="login.html" class="text-[#00e676] font-semibold hover:underline">Log in</a>
+      </p>
+    </div>
+  </main>
+
+  <div id="kb-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const pw = document.getElementById("signup-password");
+    document.getElementById("toggle-pw").addEventListener("click", (e) => {
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      e.currentTarget.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("signup-error");
+      const btn = document.getElementById("signup-btn");
+      errBox.classList.add("hidden");
+
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = pw.value;
+
+      if (name.length < 2) {
+        errBox.textContent = "Name must be at least 2 characters.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!email.includes("@")) {
+        errBox.textContent = "Please enter a valid email address.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (password.length < 8) {
+        errBox.textContent = "Password must be at least 8 characters.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        const res = await window.KrikbuzzAPI.request("/api/auth/signup", {
+          method: "POST",
+          body: JSON.stringify({ name, email, password }),
+        });
+        window.KrikbuzzAuth.saveSession(res.token, res.user);
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Match Centre — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+  <div id="kb-header"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+    <!-- Connection Status Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs text-slate-400 font-medium">Real-Time Match Centre · Demo Feed</div>
+      <div class="flex items-center gap-2">
+        <span id="ws-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/35">
+          <span class="kb-live-dot"></span>
+          <span id="ws-status-text">Connecting...</span>
+        </span>
+        <span id="last-seq-badge" class="px-2 py-1 rounded-md text-[11px] font-mono bg-slate-900 border border-slate-800 text-slate-400">SEQ #0</span>
+      </div>
+    </div>
+
+    <div id="dashboard-error" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm" role="alert"></div>
+
+    <!-- Live Scoreboard Card -->
+    <section class="kb-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 id="match-title" class="text-lg sm:text-xl font-extrabold text-white">Loading Match...</h1>
+          <p id="match-venue" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="score-innings" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">Innings 1</span>
+          <span id="match-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#00e676]/15 text-[#00e676] border border-[#00e676]/35">LIVE</span>
+        </div>
+      </div>
+
+      <div id="match-result-banner" class="hidden p-2.5 rounded-lg bg-[#00e676]/15 border border-[#00e676]/40 text-center text-sm font-bold text-[#00e676]"></div>
+
+      <div class="grid md:grid-cols-12 gap-5 items-center py-3 border-y border-slate-800/80">
+        <!-- Teams -->
+        <div class="md:col-span-5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="bat-team-initials" class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center font-black text-sky-300 text-lg">IN</div>
+            <div>
+              <div id="bat-team-name" class="font-bold text-white text-sm sm:text-base">India Titans</div>
+              <div id="bat-team-short" class="text-xs text-[#00e676] font-semibold">IND · Batting</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-slate-500">VS</span>
+          <div class="flex items-center gap-3 text-right">
+            <div>
+              <div id="bowl-team-name" class="font-bold text-slate-300 text-sm sm:text-base">Australia Strikers</div>
+              <div id="bowl-team-short" class="text-xs text-slate-400">AUS · Bowling</div>
+            </div>
+            <div id="bowl-team-initials" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center font-black text-amber-300 text-lg">AU</div>
+          </div>
+        </div>
+
+        <!-- Score -->
+        <div class="md:col-span-4 text-center">
+          <div id="score-main" class="kb-score-big text-5xl font-black text-white tabular-nums tracking-tight">0/0</div>
+          <div class="flex items-center justify-center gap-3 mt-1 text-sm">
+            <span id="score-overs" class="font-mono font-bold text-[#00e676]">0.0 ov</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-slate-300">RR <strong id="stat-rr" class="text-white">0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Active Players -->
+        <div class="md:col-span-3 space-y-1.5 text-xs bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+          <div class="flex justify-between"><span class="text-slate-400">Striker *</span><span id="player-striker" class="font-bold text-[#00e676]">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Non-Striker</span><span id="player-non-striker" class="font-medium text-slate-200">—</span></div>
+          <div class="flex justify-between border-t border-slate-800/80 pt-1.5"><span class="text-slate-400">Bowler</span><span id="player-bowler" class="font-bold text-sky-300">—</span></div>
+        </div>
+      </div>
+
+      <!-- Chase row (2nd innings only) -->
+      <div id="chase-stats" class="hidden flex flex-wrap gap-4 text-xs sm:text-sm bg-sky-500/10 border border-sky-500/25 rounded-xl px-4 py-2.5">
+        <span>Target: <strong id="stat-target" class="text-white">—</strong></span>
+        <span>Required: <strong id="stat-req" class="text-[#00e676]">—</strong> runs</span>
+        <span>Req RR: <strong id="stat-rrr" class="text-amber-300">—</strong></span>
+      </div>
+
+      <!-- Recent deliveries -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Recent</span>
+        <div id="recent-balls-strip" class="flex flex-wrap gap-1.5 items-center"></div>
+      </div>
+    </section>
+
+    <!-- Innings Summary Banner (Bonus G2) -->
+    <section id="innings-summary-card" class="hidden kb-card p-5 border-[#00e676]/30 bg-emerald-950/20">
+      <div class="flex items-center gap-2 mb-2">
+        <i class="bi bi-stars text-[#00e676]"></i>
+        <h2 class="font-bold text-white text-sm uppercase tracking-wider">Innings Summary &amp; Highlights</h2>
+      </div>
+      <p id="innings-summary-text" class="text-sm text-slate-200 mb-3"></p>
+      <ul id="innings-summary-highlights" class="space-y-1.5 text-sm text-slate-300"></ul>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="kb-dashboard-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Ball-by-Ball Commentary -->
+      <section class="lg:col-span-7 kb-card p-5 flex flex-col max-h-[680px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-white flex items-center gap-2">
+            <i class="bi bi-mic text-[#00e676]"></i> Ball-by-Ball Commentary
+          </h2>
+          <span class="text-[11px] text-slate-400">Live + Async AI Commentary</span>
+        </div>
+        <div id="commentary-feed" class="kb-scroll space-y-2.5 overflow-y-auto pr-1 flex-1">
+          <div class="text-center py-8 text-slate-400 text-sm">Loading commentary...</div>
+        </div>
+      </section>
+
+      <!-- Right: Predictions / Leaderboard / Chat / Ask AI -->
+      <section class="lg:col-span-5 kb-card p-4 sm:p-5 flex flex-col max-h-[680px]">
+        <div class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-slate-800/80" role="tablist">
+          <button type="button" data-tab-target="predictions" class="tab-btn active"><i class="bi bi-bullseye mr-1"></i>Predict</button>
+          <button type="button" data-tab-target="leaderboard" class="tab-btn"><i class="bi bi-trophy mr-1"></i>Rank</button>
+          <button type="button" data-tab-target="chat" class="tab-btn"><i class="bi bi-chat-dots mr-1"></i>Chat</button>
+          <button type="button" data-tab-target="ask" class="tab-btn"><i class="bi bi-stars mr-1"></i>Ask AI</button>
+        </div>
+
+        <!-- Tab: Predictions -->
+        <div data-tab-panel="predictions" id="predictions" class="flex-1 flex flex-col overflow-y-auto kb-scroll pr-1 space-y-4">
+          <div class="kb-card-subtle p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#00e676]">Predict Next Over</span>
+              <span id="pred-target-over" class="text-xs text-slate-400">Innings 1</span>
+            </div>
+            <div>
+              <label for="pred-over-input" class="block text-xs text-slate-400 mb-1">Over index (0 = 1st over, 1 = 2nd over...)</label>
+              <input id="pred-over-input" type="number" min="0" max="19" value="1" class="kb-input w-full px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-bucket="0-5" class="py-2.5 rounded-xl border border-slate-700 text-slate-300 font-bold text-sm hover:border-[#00e676] transition">0-5 runs</button>
+              <button type="button" data-bucket="6-10" class="py-2.5 rounded-xl border border-[#00e676] bg-[#00e676]/15 text-[#00e676] font-bold text-sm transition">6-10 runs</button>
+              <button type="button" data-bucket="11+" class="py-2.5 rounded-xl border border-slate-700 text-slate-300 font-bold text-sm hover:border-[#00e676] transition">11+ runs</button>
+            </div>
+            <button type="button" id="pred-submit-btn" class="kb-btn-primary w-full py-2.5 text-sm">Lock Prediction</button>
+            <div id="pred-status" class="text-xs"></div>
+            <p class="text-[11px] text-slate-500">Exact bucket: <strong>+10 pts</strong> · Adjacent: <strong>+3 pts</strong> · Miss: 0 pts</p>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Predictions</h3>
+            <div id="my-predictions-list" class="kb-card-subtle p-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Leaderboard -->
+        <div data-tab-panel="leaderboard" class="hidden flex-1 overflow-y-auto kb-scroll">
+          <table class="w-full text-left text-sm">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 px-3">Rank</th>
+                <th class="py-2 px-3">Fan</th>
+                <th class="py-2 px-3 text-right">Pts</th>
+                <th class="py-2 px-3 text-right">Hits</th>
+                <th class="py-2 px-3 text-right">Acc</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <tr><td colspan="5" class="text-center py-6 text-slate-400 text-sm">Loading leaderboard...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab: Fan Chat -->
+        <div data-tab-panel="chat" class="hidden flex-1 flex flex-col min-h-0">
+          <div id="chat-messages" class="kb-scroll flex-1 overflow-y-auto space-y-2 pr-1 mb-3 min-h-[300px]">
+            <div class="text-center py-6 text-slate-400 text-xs">Loading fan chat...</div>
+          </div>
+          <div id="chat-error" class="hidden mb-2 p-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
+          <form id="chat-form" class="flex gap-2">
+            <input id="chat-input" type="text" maxlength="400" placeholder="Cheer for your team..." class="kb-input flex-1 px-3.5 py-2 text-sm" />
+            <button type="submit" id="chat-send-btn" class="kb-btn-primary px-4 py-2 text-sm">Send</button>
+          </form>
+          <p class="text-[10px] text-slate-500 mt-1.5">AI-moderated · Limit: 5 messages per 10 seconds</p>
+        </div>
+
+        <!-- Tab: Ask the Match AI -->
+        <div data-tab-panel="ask" id="ask" class="hidden flex-1 flex flex-col min-h-0">
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-suggested-q="Who is the top scorer?" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Top scorer?</button>
+            <button type="button" data-suggested-q="What is the current score?" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Current score?</button>
+            <button type="button" data-suggested-q="What is the run rate?" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Run rate?</button>
+            <button type="button" data-suggested-q="Who is the current bowler?" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Current bowler?</button>
+            <button type="button" data-suggested-q="What happened in the previous over?" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Last over?</button>
+          </div>
+          <div id="ask-messages" class="kb-scroll flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 min-h-[260px]">
+            <div class="rounded-2xl rounded-tl-sm bg-slate-800/80 border border-slate-700 p-3 text-sm text-slate-200">
+              <div class="text-[10px] uppercase tracking-wider text-[#00e676] font-bold mb-1">Match AI · Grounded</div>
+              Ask me verified stats directly from the match database!
+            </div>
+          </div>
+          <form id="ask-form" class="flex gap-2">
+            <input id="ask-input" type="text" placeholder="Ask about score, run rate, wickets..." class="kb-input flex-1 px-3.5 py-2 text-sm" />
+            <button type="submit" id="ask-send-btn" class="kb-btn-primary px-4 py-2 text-sm">Ask</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="kb-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/scoreboard.js"></script>
+  <script src="js/commentary.js"></script>
+  <script src="js/predictions.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/ask-match.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+  <div id="kb-header"></div>
+
+  <main class="flex-1 flex flex-col items-center justify-center p-4 py-12">
+    <div class="kb-card w-full max-w-md p-7 space-y-5">
+      <div>
+        <h1 class="text-2xl font-black text-white">Welcome back</h1>
+        <p class="text-sm text-slate-400 mt-1">Sign in to predict overs, chat live, and climb the leaderboard.</p>
+      </div>
+
+      <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm" role="alert"></div>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+          <input id="login-email" type="email" required autocomplete="email" placeholder="fan@example.com" class="kb-input w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="kb-input w-full px-3.5 py-2.5 pr-10 text-sm" />
+            <button type="button" id="toggle-pw" aria-label="Toggle password visibility" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="login-btn" class="kb-btn-primary w-full py-2.5 text-sm flex items-center justify-center gap-2">
+          <span>Log In</span>
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-slate-400">
+        New to Krikbuzz Live? <a href="signup.html" class="text-[#00e676] font-semibold hover:underline">Create an account</a>
+      </p>
+    </div>
+  </main>
+
+  <div id="kb-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const pw = document.getElementById("login-password");
+    document.getElementById("toggle-pw").addEventListener("click", (e) => {
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      e.currentTarget.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("login-error");
+      const btn = document.getElementById("login-btn");
+      errBox.classList.add("hidden");
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = pw.value;
+      if (!email || !password) {
+        errBox.textContent = "Please enter both email and password.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await window.KrikbuzzAPI.request("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        window.KrikbuzzAuth.saveSession(res.token, res.user);
+        window.location.href = res.user.role === "admin" ? "admin.html" : "dashboard.html";
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Log In";
+      }
+    });
+  </script>
+</body>
+</html>

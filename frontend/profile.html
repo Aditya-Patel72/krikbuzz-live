@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+  <div id="kb-header"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-6">
+    <section class="kb-card p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div id="prof-avatar" class="w-16 h-16 rounded-2xl bg-[#00e676]/20 border border-[#00e676]/40 flex items-center justify-center text-2xl font-black text-[#00e676]">F</div>
+        <div>
+          <h1 id="prof-name" class="text-2xl font-black text-white">Loading...</h1>
+          <p id="prof-email" class="text-sm text-slate-400"></p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span id="prof-role" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/35">FAN</span>
+            <span class="text-xs text-slate-500">Joined <span id="prof-joined">—</span></span>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="prof-logout-btn" class="kb-btn-ghost px-4 py-2 text-sm text-rose-300 border-rose-500/30">Log Out</button>
+    </section>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="kb-card p-5">
+        <div class="text-xs text-slate-400 uppercase font-semibold">Total Points</div>
+        <div id="prof-points" class="text-3xl font-black text-[#00e676] mt-1">0</div>
+      </div>
+      <div class="kb-card p-5">
+        <div class="text-xs text-slate-400 uppercase font-semibold">Predictions Made</div>
+        <div id="prof-total-preds" class="text-3xl font-black text-white mt-1">0</div>
+      </div>
+      <div class="kb-card p-5">
+        <div class="text-xs text-slate-400 uppercase font-semibold">Exact Hits (+10)</div>
+        <div id="prof-exact-preds" class="text-3xl font-black text-sky-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <section class="kb-card p-6">
+      <h2 class="font-bold text-white mb-4">Prediction History (Demo Match)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 px-3">Over</th>
+              <th class="py-2 px-3">Prediction</th>
+              <th class="py-2 px-3">Actual</th>
+              <th class="py-2 px-3 text-right">Points</th>
+            </tr>
+          </thead>
+          <tbody id="prof-preds-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="kb-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
