@@ -21,6 +21,7 @@ import uuid
 from backend.app import create_app
 from backend.extensions import db
 from backend.models import SimulatorState
+from backend.seed import seed_database
 from backend.services.simulator_service import (
     acquire_simulator_db_lock,
     release_simulator_db_lock,
@@ -55,6 +56,10 @@ def run_worker() -> None:
     logger.info("Starting simulator worker owner=%s match=%s interval=%.1fs", owner_id, match_id, interval)
 
     with app.app_context():
+        try:
+            seed_database()
+        except Exception as exc:
+            logger.warning("Seed check during worker startup: %s", exc)
         try:
             while not _stop:
                 if not acquire_simulator_db_lock(match_id, owner_id, ttl_seconds=ttl):
